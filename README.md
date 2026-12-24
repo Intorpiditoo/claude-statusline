@@ -8,20 +8,22 @@ La riga in fondo al terminale di [Claude Code](https://code.claude.com/docs/en/s
 - **12,80 $ (0,35 $)**: il costo della sessione e, tra parentesi, quello dell'ultima richiesta. È una stima a prezzo di listino: con un abbonamento non è quello che paghi.
 - **Opus 5.6 max**: il modello in uso e il suo effort.
 
-In una finestra larga sta tutto su una riga, in una stretta va a capo e le barre si accorciano.
+In una finestra stretta va a capo, come qui sopra. In una larga sta tutto su una riga:
+
+<img src="anteprima-riga.png" width="765" alt="La barra su una riga sola: limiti, costi, modello ed effort">
 
 ## Installazione
 
-Servono [Node.js](https://nodejs.org) (dalla versione 18) e Git. Su ogni computer basta un comando. Su Windows:
-
-```
-npx.cmd -y github:Intorpiditoo/claude-statusline
-```
-
-Su Mac e Linux:
+Servono [Node.js](https://nodejs.org) (dalla versione 18) e Git. Su ogni computer basta un comando:
 
 ```
 npx -y github:Intorpiditoo/claude-statusline
+```
+
+PowerShell di solito blocca `npx`. Lì usa:
+
+```
+npx.cmd -y github:Intorpiditoo/claude-statusline
 ```
 
 Il comando copia `statusline.mjs` nella cartella `.claude` del tuo utente e aggiunge a `settings.json` la voce `statusLine`. Le altre impostazioni restano come sono.
