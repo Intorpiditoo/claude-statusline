@@ -44,8 +44,8 @@ function taskCost({ session_id, prompt_id = null, cost: { total_cost_usd: total 
 }
 
 const { five_hour: hours, seven_day: days } = data.rate_limits ?? {}, limits = [limit('5h', hours, true), limit('7g', days)].filter(Boolean);
-const known = data.session_id && typeof data.cost?.total_cost_usd === 'number', total = known ? data.cost.total_cost_usd : 0, task = known ? taskCost(data) : null;
-const cost = total > 0 ? paint(money(total), 'cream', true) + (task === null ? '' : paint(` (${money(task)})`, 'grey')) : '';
+const known = data.session_id && typeof data.cost?.total_cost_usd === 'number', task = known ? taskCost(data) : null;
+const cost = known ? paint(money(data.cost.total_cost_usd), 'cream', true) + (task === null ? '' : paint(` (${money(task)})`, 'grey')) : '';
 const name = data.model?.display_name?.replace(/ \(.*\)$/, ''), effort = data.effort?.level; // "Opus 5.6 (1M context)" -> "Opus 5.6"
 const model = name ? paint(name, 'cream') + (effort ? paint(` ${effort}`, 'grey') : '') : '';
 const rest = [cost, model].filter(Boolean);
@@ -53,10 +53,11 @@ const cells = (width, times = true) => limits.length
   ? limits.map(l => paint(`${l.name} `, 'grey') + (width ? bar(l, width) : '') + paint(`${l.used}%`, l.color, true) + (times && l.reset ? paint(` ${l.reset}`, 'grey') : ''))
   : [paint('limiti dopo la prossima risposta', 'grey')];
 
-// One row in a wide window; otherwise cost and model go below.
+// One row in a wide window; otherwise cost and model go below, the model right under the 7 days if it fits there.
 // The bars share the room that is left, up to 12 cells each. When it is too little they go first, then the times.
 const wide = room >= 80, needed = size([...cells(0), ...(wide ? rest : [])].join('  '));
 const width = Math.min(12, Math.floor((room - needed) / Math.max(1, limits.length)) - 1);
-const top = (width >= 3 ? cells(width) : cells(0, needed <= room)).join('  ');
-const below = size(rest.join('  ')) <= room ? [rest.join('  ')] : rest;
-console.log(wide ? [top, ...rest].join('  ') : [top, ...below].filter(Boolean).join('\n'));
+const top = width >= 3 ? cells(width) : cells(0, needed <= room);
+const gap = ' '.repeat(limits.length > 1 ? Math.max(0, size(top[0]) - size(cost)) : 0);
+const below = [rest.join(`${gap}  `), rest.join('  ')].find(row => size(row) <= room);
+console.log(wide ? [...top, ...rest].join('  ') : [top.join('  '), ...(below === undefined ? rest : [below])].filter(Boolean).join('\n'));
